@@ -57,6 +57,7 @@ Load detailed guidance based on context:
 ### MUST DO
 
 - Present commit proposals before any `git add` or `git commit`, and wait for explicit approval
+- Exclude PR draft files named `<branch-name>.md` from commit proposals by default; include them only with explicit user request
 - Keep commit subjects and each bullet as a single line; write commit, PR, and issue artifacts in Spanish unless the user or target repository explicitly requires another language
 - Keep files disjoint across proposed commits in the same presentation
 - Base PR descriptions on real branch diffs and inspected file contents, not only commit messages

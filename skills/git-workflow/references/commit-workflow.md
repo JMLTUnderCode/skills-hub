@@ -11,7 +11,8 @@ Produce atomic Conventional Commits with explicit user approval before execution
 ### 1. Inventory Changes
 
 - Run `git status --short` and collect modified, staged, untracked, and deleted files.
-- Present the complete list to the user.
+- Exclude PR draft files named `<branch-name>.md` from commit proposals by default; include them only if the user explicitly requests it.
+- Present the complete list to the user, indicating any PR draft excluded by default.
 
 ### 2. Ask for Exclusions
 
