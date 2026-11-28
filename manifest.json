@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated": "2026-11-27T22:10:41.372Z",
+    "generated": "2026-11-28T20:09:42.356Z",
     "skills": [
         {
             "id": "api-designer",
@@ -408,6 +408,12 @@
             "id": "feature-forge",
             "name": "feature-forge",
             "description": "Conducts structured requirements workshops to produce feature specifications, user stories, EARS-format functional requirements, acceptance criteria, and implementation checklists. Use when defining new features, gathering requirements, or writing specifications. Invoke for feature definition, requirements gathering, user stories, EARS format specs, PRDs, acceptance criteria, or requirement matrices.",
+            "category": "Workflow"
+        },
+        {
+            "id": "git-workflow",
+            "name": "git-workflow",
+            "description": "Guides Git and GitHub delivery workflows: atomic Conventional Commits with explicit user approval, pull request analysis and PR markdown drafting from real diffs, issue drafting with declarative structure, and GitHub CLI inspection of issues and pull requests. Use when preparing commits, building commit messages, creating a PR description, drafting an issue, or inspecting GitHub issues and PRs with gh. Invoke for commit workflow, PR workflow, issue workflow, gh pr, gh issue, conventional commits, pull request drafting, issue drafting.",
             "category": "Workflow"
         },
         {

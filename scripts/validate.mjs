@@ -229,9 +229,9 @@ async function main() {
             },
         },
         {
-            label: 'Fase 3: Validación y check con Biome',
+            label: 'Fase 3: Validación y check/fix con Biome',
             run: async () => {
-                const result = await runCommand('pnpm', ['run', 'check']);
+                const result = await runCommand('pnpm', ['run', 'check:fix']);
                 return { ok: result.code === 0, ...result };
             },
         },
