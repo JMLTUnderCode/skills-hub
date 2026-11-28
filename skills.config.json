@@ -80,5 +80,5 @@
         "wordpress-pro"
     ],
     "Seguridad": ["fullstack-guardian", "secure-code-guardian", "security-reviewer"],
-    "Workflow": ["feature-forge", "spec-miner", "the-fool", "ticket-guard"]
+    "Workflow": ["feature-forge", "git-workflow", "spec-miner", "the-fool", "ticket-guard"]
 }
