@@ -52,6 +52,15 @@ Load detailed guidance based on context:
 | GitHub CLI | `references/github-cli.md` | Inspecting issues/PRs/checks/comments or executing approved GitHub operations |
 | Documentation rules | `references/documentation-rules.md` | Drafting PR or issue markdown with portable documentation conventions |
 
+## Reference Loading
+
+Every `references/...` path in this skill is relative to the skill base directory: the folder that contains `SKILL.md`. Resolve those paths against that directory, never against the project working directory.
+
+1. Locate the base directory reported for this skill. For a global install it is `~/.agents/skills/git-workflow/`; for a project install it is `<project>/.agents/skills/git-workflow/`.
+2. Read the needed reference from there, for example `<base-directory>/references/commit-workflow.md`.
+3. Treat a reference that names another file as a sibling inside the same `references/` folder, and load it from that folder.
+4. Load a reference once per task, and only when its row in the Reference Guide applies.
+
 ## Constraints
 
 ### MUST DO

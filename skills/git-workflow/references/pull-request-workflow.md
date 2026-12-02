@@ -34,6 +34,7 @@ git diff origin/<base>..HEAD
 - Recommend a PR title in Conventional Commit format when it fits the change.
 - Keep the issue-closing line compatible with GitHub keywords; preserve the project-preferred format when present (for example: `Este Pull Request resolve #[Número del issue que resuelve, preguntar al usuario el número]`).
 - Describe the current state of the change clearly, without relying on private author context.
+- Keep the body prose-first: around 80% descriptive natural text and around 20% code, commands, or identifiers that a reviewer genuinely needs.
 
 ### 4. Write Repository-Specific Validation
 
@@ -59,9 +60,19 @@ gh pr checks <number>
 - Prefer `--body-file <branch-name>.md` when creating or editing a PR body.
 - Do not create, update, merge, close, reopen, review, or comment on a remote PR without explicit user approval.
 
+## Text and Code Proportion
+
+A PR description explains a change; it is not a patch transcript.
+
+- Target roughly 80% descriptive natural text and 20% code or literal excerpts.
+- The 20% covers only what truly belongs in the body: commands a reviewer runs, configuration keys, paths, or a short signature that prose cannot name precisely.
+- Never paste diff hunks, whole functions, or long file listings; describe the behavior in sentences and point to the affected component.
+- Prefer paragraphs over bullet dumps; reserve lists for ordered validation steps or acceptance items.
+
 ## Anti-Patterns
 
 - Vague PR titles such as "fix" or "update".
+- Bodies dominated by code blocks or file inventories instead of explanation.
 - Giant PRs that mix unrelated concerns; recommend splitting by atomic concern.
 - Empty or generic descriptions that do not explain what changed and why.
 - Drafting from commit messages without reading the real diff.
@@ -87,7 +98,7 @@ Este Pull Request resolve #[Número del issue que resuelve, preguntar al usuario
 
 ## Descripción técnica por componente
 
-[Explicar la lógica aplicada por componente, contrastada con el diff real.]
+[Explicar en prosa la lógica aplicada por componente, contrastada con el diff real.]
 
 ### [Componente 1]
 
@@ -96,14 +107,6 @@ Este Pull Request resolve #[Número del issue que resuelve, preguntar al usuario
 ### [Componente 2]
 
 [Detalle técnico]
-
-## Tabla de movimientos
-
-A continuación se detallan las agregaciones, cambios y eliminaciones de archivos en esta rama:
-
-| Archivo            | Acción                                         |
-| :----------------- | :--------------------------------------------- |
-| `ruta/del/archivo` | **tipo**: explicación de qué se hizo y por qué |
 
 ## Notas operativas y pasos para validar localmente
 
