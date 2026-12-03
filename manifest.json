@@ -1,6 +1,6 @@
 {
     "version": 1,
-    "generated": "2026-12-03T07:23:46.616Z",
+    "generated": "2026-12-03T19:31:23.673Z",
     "skills": [
         {
             "id": "api-designer",
@@ -114,6 +114,12 @@
             "id": "playwright-expert",
             "name": "playwright-expert",
             "description": "Use when writing E2E tests with Playwright, setting up test infrastructure, or debugging flaky browser tests. Invoke to write test scripts, create page objects, configure test fixtures, set up reporters, add CI integration, implement API mocking, or perform visual regression testing. Trigger terms: Playwright, E2E test, end-to-end, browser testing, automation, UI testing, visual testing, Page Object Model, test flakiness.",
+            "category": "Calidad"
+        },
+        {
+            "id": "playwright-recording-processor",
+            "name": "playwright-recording-processor",
+            "description": "Transforms raw Playwright codegen recordings into production-ready E2E tests through trimming, classification, and assertion injection. Use when processing codegen session recordings, trimming recorded browser sessions to a marker URL, classifying recordings as happy-path or bug-repro flows, or injecting diagnostic capture into reproduction tests. Invoke to convert a raw codegen recording into a maintainable test file or to build a bug reproduction test with console/network/state diagnostics.",
             "category": "Calidad"
         },
         {
@@ -385,12 +391,6 @@
             "name": "wordpress-pro",
             "description": "Develops custom WordPress themes and plugins, creates and registers Gutenberg blocks and block patterns, configures WooCommerce stores, implements WordPress REST API endpoints, applies security hardening (nonces, sanitization, escaping, capability checks), and optimizes performance through caching and query tuning. Use when building WordPress themes, writing plugins, customizing Gutenberg blocks, extending WooCommerce, working with ACF, using the WordPress REST API, applying hooks and filters, or improving WordPress performance and security.",
             "category": "Plataformas"
-        },
-        {
-            "id": "playwright-recording-processor",
-            "name": "playwright-recording-processor",
-            "description": "Transforms raw Playwright codegen recordings into production-ready E2E tests through trimming, classification, and assertion injection. Use when processing codegen session recordings, trimming recorded browser sessions to a marker URL, classifying recordings as happy-path or bug-repro flows, or injecting diagnostic capture into reproduction tests. Invoke to convert a raw codegen recording into a maintainable test file or to build a bug reproduction test with console/network/state diagnostics.",
-            "category": "Por asignar"
         },
         {
             "id": "fullstack-guardian",

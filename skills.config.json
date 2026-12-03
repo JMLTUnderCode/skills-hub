@@ -23,6 +23,7 @@
         "code-reviewer",
         "debugging-wizard",
         "playwright-expert",
+        "playwright-recording-processor",
         "test-master"
     ],
     "Data y ML": [
@@ -81,5 +82,5 @@
     ],
     "Seguridad": ["fullstack-guardian", "secure-code-guardian", "security-reviewer"],
     "Workflow": ["feature-forge", "git-workflow", "spec-miner", "the-fool", "ticket-guard"],
-    "Por asignar": ["playwright-recording-processor"]
+    "Por asignar": []
 }
