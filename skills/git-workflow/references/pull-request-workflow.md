@@ -29,7 +29,7 @@ git diff origin/<base>..HEAD
 
 - Load `references/documentation-rules.md` before drafting.
 - Create `<branch-name>.md` in the repository root unless the user requests another path.
-- Treat `<branch-name>.md` as a local PR draft artifact: do not include it in commit proposals by default unless the user explicitly requests it.
+- Treat `<branch-name>.md` as an untracked local artifact: it is never staged, committed, or listed in a commit proposal, and a generic "commit everything" request does not waive the rule. If the repository would otherwise show it as noise, add it to `.git/info/exclude`, not to `.gitignore`.
 - Write the PR artifact in Spanish unless the user or target repository explicitly requires another language.
 - Recommend a PR title in Conventional Commit format when it fits the change.
 - Keep the issue-closing line compatible with GitHub keywords; preserve the project-preferred format when present (for example: `Este Pull Request resolve #[Número del issue que resuelve, preguntar al usuario el número]`).
