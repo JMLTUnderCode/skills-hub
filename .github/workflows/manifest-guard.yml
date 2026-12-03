@@ -25,6 +25,7 @@ jobs:
               uses: actions/setup-node@v5
               with:
                   node-version: "24"
+                  package-manager-cache: false
 
             - name: Verificar paridad del manifest
               run: node scripts/build-manifest.mjs --check
