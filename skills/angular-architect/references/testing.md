@@ -1,18 +1,20 @@
 # Angular Testing
 
+Angular 21 creates new projects with Vitest, and these examples use it. Jasmine with Karma is still supported. A project that keeps it writes `jasmine.createSpyObj()` where these use an object of `vi.fn()`, `.and.returnValue()` for `.mockReturnValue()` and `spyOn()` for `vi.spyOn()`, can pass a `done` callback, and may use `jasmine-marbles` for effects. `TestBed`, `ComponentFixture` and `HttpTestingController` work the same under both runners.
+
 ## Component Testing
 
 ```typescript
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
+import { vi, type Mocked } from 'vitest';
 import { UserListComponent } from './user-list.component';
 import { UsersService } from './users.service';
-import { of } from 'rxjs';
+import { NEVER, of } from 'rxjs';
 
 describe('UserListComponent', () => {
   let component: UserListComponent;
   let fixture: ComponentFixture<UserListComponent>;
-  let usersService: jasmine.SpyObj<UsersService>;
+  let usersService: Mocked<UsersService>;
 
   const mockUsers = [
     { id: '1', name: 'John Doe', email: 'john@example.com' },
@@ -20,8 +22,8 @@ describe('UserListComponent', () => {
   ];
 
   beforeEach(async () => {
-    // Create spy object
-    const usersServiceSpy = jasmine.createSpyObj('UsersService', ['getAll', 'delete']);
+    // Create mock object
+    const usersServiceSpy = { getAll: vi.fn(), delete: vi.fn() };
 
     await TestBed.configureTestingModule({
       imports: [UserListComponent],  // Standalone component
@@ -30,7 +32,7 @@ describe('UserListComponent', () => {
       ]
     }).compileComponents();
 
-    usersService = TestBed.inject(UsersService) as jasmine.SpyObj<UsersService>;
+    usersService = TestBed.inject(UsersService) as Mocked<UsersService>;
     fixture = TestBed.createComponent(UserListComponent);
     component = fixture.componentInstance;
   });
@@ -40,7 +42,7 @@ describe('UserListComponent', () => {
   });
 
   it('should load users on init', () => {
-    usersService.getAll.and.returnValue(of(mockUsers));
+    usersService.getAll.mockReturnValue(of(mockUsers));
 
     fixture.detectChanges();  // Trigger ngOnInit
 
@@ -49,8 +51,8 @@ describe('UserListComponent', () => {
   });
 
   it('should display users in template', () => {
-    component.users.set(mockUsers);
-    fixture.detectChanges();
+    usersService.getAll.mockReturnValue(of(mockUsers));
+    fixture.detectChanges();  // ngOnInit loads the users the template renders
 
     const compiled = fixture.nativeElement;
     const userElements = compiled.querySelectorAll('.user-item');
@@ -60,7 +62,7 @@ describe('UserListComponent', () => {
   });
 
   it('should emit userSelected when user clicked', () => {
-    const emitSpy = spyOn(component.userSelected, 'emit');
+    const emitSpy = vi.spyOn(component.userSelected, 'emit');
 
     component.onUserClick(mockUsers[0]);
 
@@ -68,6 +70,7 @@ describe('UserListComponent', () => {
   });
 
   it('should show loading state', () => {
+    usersService.getAll.mockReturnValue(NEVER);  // the load never finishes, so loading stays true
     component.loading.set(true);
     fixture.detectChanges();
 
@@ -83,6 +86,7 @@ describe('UserListComponent', () => {
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
+import { firstValueFrom } from 'rxjs';
 import { UsersService } from './users.service';
 import { User } from './user.model';
 
@@ -108,42 +112,36 @@ describe('UsersService', () => {
     httpMock.verify();  // Verify no outstanding requests
   });
 
-  it('should fetch all users', (done) => {
-    service.getAll().subscribe(users => {
-      expect(users).toEqual(mockUsers);
-      done();
-    });
+  it('should fetch all users', async () => {
+    const users = firstValueFrom(service.getAll());
 
     const req = httpMock.expectOne('/api/users');
     expect(req.request.method).toBe('GET');
     req.flush(mockUsers);
+
+    expect(await users).toEqual(mockUsers);
   });
 
-  it('should create a user', (done) => {
+  it('should create a user', async () => {
     const newUser: User = { id: '3', name: 'Bob', email: 'bob@example.com' };
 
-    service.create(newUser).subscribe(user => {
-      expect(user).toEqual(newUser);
-      done();
-    });
+    const user = firstValueFrom(service.create(newUser));
 
     const req = httpMock.expectOne('/api/users');
     expect(req.request.method).toBe('POST');
     expect(req.request.body).toEqual(newUser);
     req.flush(newUser);
+
+    expect(await user).toEqual(newUser);
   });
 
-  it('should handle error', (done) => {
-    service.getAll().subscribe({
-      next: () => fail('should have failed'),
-      error: (error) => {
-        expect(error.status).toBe(500);
-        done();
-      }
-    });
+  it('should handle error', async () => {
+    const users = firstValueFrom(service.getAll());
 
     const req = httpMock.expectOne('/api/users');
     req.flush('Server error', { status: 500, statusText: 'Internal Server Error' });
+
+    await expect(users).rejects.toMatchObject({ status: 500 });
   });
 });
 ```
@@ -176,7 +174,7 @@ describe('RxJS Operators', () => {
   it('should delay emissions', () => {
     testScheduler.run(({ cold, expectObservable }) => {
       const source$ = cold('--a--b--|', { a: 1, b: 2 });
-      const expected = '    ----a--b--|';
+      const expected = '22ms a 2ms (b|)';
       const result$ = source$.pipe(delay(20));
 
       expectObservable(result$).toBe(expected, { a: 1, b: 2 });
@@ -188,7 +186,7 @@ describe('RxJS Operators', () => {
 ## Testing with Signals
 
 ```typescript
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 
 describe('Counter Component', () => {
   it('should update signal value', () => {
@@ -218,10 +216,12 @@ describe('Counter Component', () => {
 ## Testing NgRx
 
 ```typescript
-import { TestBed } from '@angular/core/testing';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideMockStore, MockStore } from '@ngrx/store/testing';
+import { vi } from 'vitest';
 import { UsersComponent } from './users.component';
-import { selectAllUsers, selectUsersLoading } from './store/users.selectors';
+import { UsersActions } from './store/users.actions';
+import { selectAllUsers } from './store/users.selectors';
 
 describe('UsersComponent with NgRx', () => {
   let component: UsersComponent;
@@ -232,8 +232,8 @@ describe('UsersComponent with NgRx', () => {
     users: {
       ids: ['1', '2'],
       entities: {
-        '1': { id: '1', name: 'John' },
-        '2': { id: '2', name: 'Jane' }
+        '1': { id: '1', name: 'John', email: 'john@example.com' },
+        '2': { id: '2', name: 'Jane', email: 'jane@example.com' }
       },
       loading: false
     }
@@ -254,8 +254,8 @@ describe('UsersComponent with NgRx', () => {
 
   it('should select users from store', () => {
     store.overrideSelector(selectAllUsers, [
-      { id: '1', name: 'John' },
-      { id: '2', name: 'Jane' }
+      { id: '1', name: 'John', email: 'john@example.com' },
+      { id: '2', name: 'Jane', email: 'jane@example.com' }
     ]);
 
     fixture.detectChanges();
@@ -264,7 +264,7 @@ describe('UsersComponent with NgRx', () => {
   });
 
   it('should dispatch action on delete', () => {
-    const dispatchSpy = spyOn(store, 'dispatch');
+    const dispatchSpy = vi.spyOn(store, 'dispatch');
 
     component.onDelete('1');
 
@@ -280,19 +280,21 @@ describe('UsersComponent with NgRx', () => {
 ```typescript
 import { TestBed } from '@angular/core/testing';
 import { provideMockActions } from '@ngrx/effects/testing';
-import { Observable, of, throwError } from 'rxjs';
+import { Observable } from 'rxjs';
+import { TestScheduler } from 'rxjs/testing';
+import { vi, type Mocked } from 'vitest';
 import { UsersEffects } from './users.effects';
 import { UsersService } from './users.service';
 import { UsersActions } from './users.actions';
-import { hot, cold } from 'jasmine-marbles';
 
 describe('UsersEffects', () => {
   let actions$: Observable<any>;
   let effects: UsersEffects;
-  let usersService: jasmine.SpyObj<UsersService>;
+  let usersService: Mocked<UsersService>;
+  let testScheduler: TestScheduler;
 
   beforeEach(() => {
-    const usersServiceSpy = jasmine.createSpyObj('UsersService', ['getAll']);
+    const usersServiceSpy = { getAll: vi.fn() };
 
     TestBed.configureTestingModule({
       providers: [
@@ -303,21 +305,23 @@ describe('UsersEffects', () => {
     });
 
     effects = TestBed.inject(UsersEffects);
-    usersService = TestBed.inject(UsersService) as jasmine.SpyObj<UsersService>;
+    usersService = TestBed.inject(UsersService) as Mocked<UsersService>;
+    testScheduler = new TestScheduler((actual, expected) => {
+      expect(actual).toEqual(expected);
+    });
   });
 
   it('should load users successfully', () => {
-    const users = [{ id: '1', name: 'John' }];
+    const users = [{ id: '1', name: 'John', email: 'john@example.com' }];
     const action = UsersActions.loadUsers();
     const outcome = UsersActions.loadUsersSuccess({ users });
 
-    actions$ = hot('-a', { a: action });
-    const response = cold('-b|', { b: users });
-    const expected = cold('--c', { c: outcome });
+    testScheduler.run(({ hot, cold, expectObservable }) => {
+      actions$ = hot('-a', { a: action });
+      usersService.getAll.mockReturnValue(cold('-b|', { b: users }));
 
-    usersService.getAll.and.returnValue(response);
-
-    expect(effects.loadUsers$).toBeObservable(expected);
+      expectObservable(effects.loadUsers$).toBe('--c', { c: outcome });
+    });
   });
 
   it('should handle load users failure', () => {
@@ -325,13 +329,12 @@ describe('UsersEffects', () => {
     const error = new Error('Failed to load');
     const outcome = UsersActions.loadUsersFailure({ error: error.message });
 
-    actions$ = hot('-a', { a: action });
-    const response = cold('-#|', {}, error);
-    const expected = cold('--c', { c: outcome });
+    testScheduler.run(({ hot, cold, expectObservable }) => {
+      actions$ = hot('-a', { a: action });
+      usersService.getAll.mockReturnValue(cold('-#', {}, error));
 
-    usersService.getAll.and.returnValue(response);
-
-    expect(effects.loadUsers$).toBeObservable(expected);
+      expectObservable(effects.loadUsers$).toBe('--c', { c: outcome });
+    });
   });
 });
 ```
@@ -341,16 +344,17 @@ describe('UsersEffects', () => {
 ```typescript
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
+import { vi, type Mocked } from 'vitest';
 import { authGuard } from './auth.guard';
 import { AuthService } from './auth.service';
 
 describe('authGuard', () => {
-  let authService: jasmine.SpyObj<AuthService>;
-  let router: jasmine.SpyObj<Router>;
+  let authService: Mocked<AuthService>;
+  let router: Mocked<Router>;
 
   beforeEach(() => {
-    const authServiceSpy = jasmine.createSpyObj('AuthService', ['isAuthenticated']);
-    const routerSpy = jasmine.createSpyObj('Router', ['createUrlTree']);
+    const authServiceSpy = { isAuthenticated: vi.fn() };
+    const routerSpy = { createUrlTree: vi.fn() };
 
     TestBed.configureTestingModule({
       providers: [
@@ -359,12 +363,12 @@ describe('authGuard', () => {
       ]
     });
 
-    authService = TestBed.inject(AuthService) as jasmine.SpyObj<AuthService>;
-    router = TestBed.inject(Router) as jasmine.SpyObj<Router>;
+    authService = TestBed.inject(AuthService) as Mocked<AuthService>;
+    router = TestBed.inject(Router) as Mocked<Router>;
   });
 
   it('should allow access when authenticated', () => {
-    authService.isAuthenticated.and.returnValue(true);
+    authService.isAuthenticated.mockReturnValue(true);
 
     const result = TestBed.runInInjectionContext(() =>
       authGuard({} as any, {} as any)
@@ -374,9 +378,9 @@ describe('authGuard', () => {
   });
 
   it('should redirect when not authenticated', () => {
-    authService.isAuthenticated.and.returnValue(false);
+    authService.isAuthenticated.mockReturnValue(false);
     const urlTree = {} as any;
-    router.createUrlTree.and.returnValue(urlTree);
+    router.createUrlTree.mockReturnValue(urlTree);
 
     const result = TestBed.runInInjectionContext(() =>
       authGuard({} as any, { url: '/protected' } as any)
@@ -399,7 +403,8 @@ describe('authGuard', () => {
 | Service | `provideHttpClientTesting()`, `HttpTestingController` |
 | RxJS | `TestScheduler`, marble diagrams |
 | NgRx Store | `provideMockStore`, `MockStore` |
-| Effects | `provideMockActions`, jasmine-marbles |
+| Effects | `provideMockActions`, `TestScheduler` marbles |
 | Guards | `TestBed.runInInjectionContext()` |
 | Signals | Direct value checks with `()` |
-| Spies | `jasmine.createSpyObj()`, `spyOn()` |
+| Spies | `vi.fn()`, `vi.spyOn()` |
+| Runner | Vitest, the Angular 21 default |
