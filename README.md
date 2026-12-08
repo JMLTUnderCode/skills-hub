@@ -147,6 +147,8 @@ pnpm run sync:upstream
 
 MIT. Ver [LICENSE](LICENSE).
 
+Las skills sincronizadas desde [Jeffallan/claude-skills](https://github.com/Jeffallan/claude-skills) también se publican bajo MIT. Su aviso de copyright original se conserva en `LICENSE`.
+
 ## Referencias
 
 - [1] J. Allan, "claude-skills," GitHub. [Online]. Available: https://github.com/Jeffallan/claude-skills. [Accessed: 26-Nov-2026].
